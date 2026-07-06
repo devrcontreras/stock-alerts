@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stock-alerts"
+version = "0.1.0"
+description = "Day trading alert system with IB Gateway, Redis, and Slack"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "ib_async>=2.0.0",
+    "redis>=5.0.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.27.0",
+    "structlog>=24.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "pytest-asyncio>=0.23.0"]
+
+[project.scripts]
+stock-alerts = "stock_alerts.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["stock_alerts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

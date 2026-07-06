@@ -1,0 +1,66 @@
+ib_gateway:
+  host: "127.0.0.1"
+  port: 4002
+  client_id: 1
+  market_data_type: 1  # 1=real-time, 3=delayed
+  max_reconnect_minutes: 30
+  reconnect_base_seconds: 5
+  reconnect_max_seconds: 300
+  historical_days: 20
+  max_concurrent_lines: 100
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+  candle_max_count: 500
+  intraday_ttl_seconds: 86400
+
+slack:
+  bot_token: "${SLACK_BOT_TOKEN}"
+  channel: "stock-alerts"
+  max_retries: 3
+  retry_base_seconds: 2
+
+candles:
+  timeframe_seconds: 60  # 60, 180, 300, 900
+
+thresholds:
+  rvol_min: 2.0
+  atr_multiplier: 1.5
+  gap_min_pct: 1.0
+  gap_min_volume: 10000
+  momentum_bars: 5
+  momentum_min_pct: 1.5
+  rsi_upper_risk: 80
+  rsi_lower_strength: 50
+  rsi_upper_strength: 70
+  alert_cooldown_minutes: 20
+  min_avg_daily_volume: 500000
+  max_spread_pct: 0.5
+  score_watch: 0.45
+  score_strong: 0.70
+  trend_bars: 5
+
+scoring_weights:
+  rvol: 0.25
+  momentum: 0.20
+  trend_alignment: 0.30
+  relative_strength: 0.15
+  extension_risk: 0.10
+
+watchlist:
+  source: "redis"  # redis | file
+  key: "system:tickers_watchlist"
+  file_path: "watchlist.txt"
+  refresh_seconds: 60
+
+reference:
+  symbol: "SPY"
+  exchange: "SMART"
+  currency: "USD"
+
+logging:
+  level: "INFO"
+  json: false
