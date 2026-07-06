@@ -33,10 +33,51 @@ fi
 
 if git rev-parse --abbrev-ref --symbolic-full-name "@{u}" >/dev/null 2>&1; then
   echo "→ Push a $REMOTE ($BRANCH, upstream ya configurado)..."
-  git push "$REMOTE" "$BRANCH"
+  PUSH_CMD=(git push "$REMOTE" "$BRANCH")
 else
   echo "→ Primer push: configurando upstream $REMOTE/$BRANCH ..."
-  git push --set-upstream "$REMOTE" "$BRANCH"
+  PUSH_CMD=(git push --set-upstream "$REMOTE" "$BRANCH")
 fi
 
-echo "✅ Push completado."
+PUSH_OUTPUT="$("${PUSH_CMD[@]}" 2>&1)" && {
+  echo "$PUSH_OUTPUT"
+  echo "✅ Push completado."
+  exit 0
+}
+
+echo "$PUSH_OUTPUT" >&2
+
+if grep -qi "Permission to .* denied to" <<< "$PUSH_OUTPUT"; then
+  DENIED_USER="$(sed -n 's/.*denied to \([^ ]*\).*/\1/p' <<< "$PUSH_OUTPUT" | head -1 | tr -d '.')"
+  REMOTE_URL="$(git remote get-url "$REMOTE" 2>/dev/null || echo "$REMOTE")"
+  echo "" >&2
+  echo "❌ Permiso denegado en GitHub." >&2
+  echo "   Remoto:  $REMOTE_URL" >&2
+  echo "   Cuenta SSH activa: ${DENIED_USER:-desconocida}" >&2
+  echo "" >&2
+  echo "   La clave SSH usada no tiene acceso de escritura a ese repo." >&2
+  echo "   Opciones:" >&2
+  echo "     1. Agregar '${DENIED_USER:-tu usuario}' como colaborador en el repo de GitHub" >&2
+  echo "     2. Cambiar el remoto al repo de tu cuenta:" >&2
+  echo "          git remote set-url origin git@github.com:${DENIED_USER}/stock-alerts.git" >&2
+  echo "     3. Usar la clave SSH de la cuenta dueña del repo ( ~/.ssh/config )" >&2
+  exit 128
+fi
+
+if grep -qi "Could not read from remote repository" <<< "$PUSH_OUTPUT"; then
+  echo "" >&2
+  echo "❌ No se pudo conectar al remoto. Verifica SSH:" >&2
+  echo "     ssh -T git@github.com" >&2
+  exit 128
+fi
+
+if grep -qi "no upstream branch\|set-upstream" <<< "$PUSH_OUTPUT"; then
+  echo "" >&2
+  echo "❌ Falta configurar upstream. Ejecuta:" >&2
+  echo "     git push --set-upstream $REMOTE $BRANCH" >&2
+  exit 128
+fi
+
+echo "" >&2
+echo "❌ Push falló. Revisa el mensaje de git arriba." >&2
+exit 128

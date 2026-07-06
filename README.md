@@ -176,6 +176,28 @@ O manualmente:
 git push --set-upstream origin main
 ```
 
+### Error: `Permission denied to <usuario>`
+
+Significa que tu clave SSH está asociada a otra cuenta de GitHub distinta al dueño del repo remoto.
+
+```bash
+# Ver con qué cuenta autenticas SSH
+ssh -T git@github.com
+
+# Ver remoto actual
+git remote -v
+```
+
+Soluciones:
+
+1. **Colaborador:** agrega tu usuario GitHub como colaborador en `devrcontreras/stock-alerts`.
+2. **Repo propio:** apunta el remoto a tu cuenta:
+   ```bash
+   git remote set-url origin git@github.com:TU_USUARIO/stock-alerts.git
+   git push -u origin main
+   ```
+3. **Varias cuentas SSH:** configura `~/.ssh/config` con la clave correcta para `github.com-devrcontreras`.
+
 ## Disclaimer
 
 Este software no ejecuta órdenes. No constituye asesoramiento financiero. El usuario es responsable de validar cada alerta antes de operar.
